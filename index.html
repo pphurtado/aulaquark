@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AulaQuark: machine learning explicado con partículas</title>
+<meta name="description" content="Doce técnicas de machine learning, de la regresión lineal a DBSCAN, cada una con un ejemplo interactivo de física de partículas y su código en Python.">
+<meta name="theme-color" content="#ffd60a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="AulaQuark">
+<meta property="og:description" content="Doce técnicas de machine learning, cada una con un ejemplo interactivo de física de partículas.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#indice">Saltar al contenido</a>
+<header class="portada">
+  <canvas id="camara" role="img" aria-label="Cámara de burbujas simulada: un electrón y un positrón nacen en el mismo punto y giran en espiral en sentidos opuestos."></canvas>
+  <div class="banda">
+    <p class="logo">AulaQuark</p>
+    <h1>Machine learning, explicado con partículas</h1>
+    <p>Doce técnicas, doce problemas de un detector. Mueves los controles, ves cómo decide cada algoritmo y te llevas el código en Python.</p>
+    <a class="boton" href="#regresion-lineal">Empezar por la primera</a>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Técnicas">
+  <a href="#regresion-lineal">Lineal</a>
+  <a href="#regresion-logistica">Logística</a>
+  <a href="#knn">KNN</a>
+  <a href="#naive-bayes">Naive Bayes</a>
+  <a href="#arbol-decision">Árbol</a>
+  <a href="#random-forest">Random forest</a>
+  <a href="#boosting">Boosting</a>
+  <a href="#svm">SVM</a>
+  <a href="#red-neuronal">Red neuronal</a>
+  <a href="#pca">PCA</a>
+  <a href="#kmeans">K-means</a>
+  <a href="#dbscan">DBSCAN</a>
+  <a href="#comparar">Comparar</a>
+</nav>
+<main>
+<section class="banda indice" id="indice">
+  <h2>Elige por la pregunta que quieres responder</h2>
+  <div class="cols">
+    <div class="g0"><h3>Predecir un número</h3><ul><li><a href="#regresion-lineal">Regresión lineal</a><span>¿Cuánta energía tenía el electrón?</span></li></ul></div>
+    <div class="g1"><h3>Decidir de qué tipo es</h3><ul><li><a href="#regresion-logistica">Regresión logística</a><span>¿Es un electrón o un pion?</span></li><li><a href="#knn">K vecinos más próximos</a><span>¿Pion, kaón o protón?</span></li><li><a href="#naive-bayes">Naive Bayes</a><span>¿Y si casi todo son piones?</span></li><li><a href="#arbol-decision">Árbol de decisión</a><span>¿Vienen de un Higgs estos dos fotones?</span></li><li><a href="#random-forest">Random forest</a><span>¿Y si votan cien árboles?</span></li><li><a href="#boosting">Gradient boosting</a><span>¿Este jet nació de un bosón W?</span></li><li><a href="#svm">Máquina de vectores de soporte</a><span>¿Qué anillos de luz son de un kaón?</span></li><li><a href="#red-neuronal">Red neuronal</a><span>¿Hubo una resonancia por el camino?</span></li></ul></div>
+    <div class="g2"><h3>Encontrar la estructura</h3><ul><li><a href="#pca">PCA: componentes principales</a><span>¿Cuántos números describen una traza?</span></li><li><a href="#kmeans">K-means</a><span>¿Qué depósitos forman cada jet?</span></li><li><a href="#dbscan">DBSCAN</a><span>¿Qué es señal y qué es ruido del detector?</span></li></ul></div>
+  </div>
+</section>
+<div class="grupo"><div class="banda"><h2>Predecir un número</h2><p>Tienes ejemplos con la respuesta correcta, y la respuesta es una cantidad.</p></div></div>
+<div class="banda">
+<section class="tec" id="regresion-lineal">
+  <div class="txt">
+    <h3>Regresión lineal</h3>
+    <p class="preg">¿Cuánta energía tenía el electrón?</p>
+    <h4>La idea</h4><p>Un calorímetro no mide energía: da cuentas electrónicas. Para traducirlas se disparan electrones de energía conocida y se busca la recta que mejor une ambas cosas. «Mejor» significa que la suma de los errores al cuadrado, los trazos naranjas, sea mínima.</p>
+    <h4>Pruébalo</h4><p>Mueve los dos deslizadores para acercar la recta a los puntos. Después pulsa «Mínimos cuadrados» y mira cuánto te faltaba.</p>
+    <h4>En el detector</h4><p>Calibrar un detector con haces de prueba es una regresión. El ruido de un calorímetro crece con la raíz de la energía, por eso los puntos se abren hacia la derecha.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="lin-a"><span>Pendiente (GeV por cuenta) <output id="lin-a-v" for="lin-a"></output></span><input type="range" id="lin-a" min="0.1" max="0.3" step="0.001" value="0.14"></label><label for="lin-b"><span>Ordenada (GeV) <output id="lin-b-v" for="lin-b"></output></span><input type="range" id="lin-b" min="-60" max="60" step="0.5" value="20"></label><button type="button" id="lin-fit">Mínimos cuadrados</button></div><p class="ley"><span class="c0">Electrón del haz de prueba</span><span class="l1">Error de la recta</span></p><canvas id="lin-g" role="img" aria-label="Energía frente a cuentas del calorímetro, con la recta que has elegido y sus errores."></canvas><p class="sonda" id="lin-s"></p><dl><div><dt>Error típico de tu recta</dt><dd id="lin-err">–</dd></div><div><dt>El mínimo posible</dt><dd id="lin-min">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Regresión lineal"><code data-archivo="regresion_lineal.py">import numpy as np
+from sklearn.linear_model import LinearRegression
+
+rng = np.random.default_rng(1)
+
+# Haz de prueba: electrones de energía conocida (GeV)
+energia = rng.uniform(10, 200, 200)
+# El calorímetro responde con cuentas, más un ruido que crece con la raíz de E
+cuentas = 40 + 5.2 * energia + rng.normal(0, 4.7 * np.sqrt(energia))
+
+modelo = LinearRegression().fit(cuentas.reshape(-1, 1), energia)
+
+print(f"E = {modelo.coef_[0]:.4f} · cuentas + {modelo.intercept_:.2f}")
+print(f"600 cuentas equivalen a {modelo.predict([[600]])[0]:.1f} GeV")</code></pre></div></details>
+</section>
+</div>
+<div class="grupo"><div class="banda"><h2>Decidir de qué tipo es</h2><p>También hay respuesta, pero es una etiqueta: electrón o pion, señal o fondo. Se aprende con unos ejemplos y se comprueba con otros nuevos. Si solo acierta con los conocidos, ha memorizado.</p></div></div>
+<div class="banda">
+<section class="tec" id="regresion-logistica">
+  <div class="txt">
+    <h3>Regresión logística</h3>
+    <p class="preg">¿Es un electrón o un pion?</p>
+    <h4>La idea</h4><p>Combina las medidas en una suma con pesos y la convierte en una probabilidad entre 0 y 1. Donde esa probabilidad alcanza tu corte aparece una frontera recta. Los pesos empiezan en cero y se corrigen paso a paso para reducir el error.</p>
+    <h4>Pruébalo</h4><p>Sube el corte: se cuelan menos piones, pero también pierdes electrones. Baja los pasos a 2: el modelo aún duda de todo y las probabilidades casi no se alejan del 50 %.</p>
+    <h4>En el detector</h4><p>Un electrón deja casi toda su energía en el calorímetro electromagnético, así que E/p queda cerca de 1, y su cascada es estrecha. Los experimentos combinan variables como estas para identificarlo.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="log-c"><span>Corte de probabilidad <output id="log-c-v" for="log-c"></output></span><input type="range" id="log-c" min="0.05" max="0.95" step="0.05" value="0.5"></label><label for="log-n"><span>Pasos de entrenamiento <output id="log-n-v" for="log-n"></output></span><input type="range" id="log-n" min="0" max="300" step="1" value="200"></label></div><p class="ley"><span class="c1">Electrón</span><span class="c0">Pion</span><span class="fr">Frontera</span></p><canvas id="log-g" role="img" aria-label="E/p frente a anchura de la cascada, con una frontera recta entre electrones y piones."></canvas><p class="sonda" id="log-s"></p><dl><div><dt>Electrones conservados</dt><dd id="log-ef">–</dd></div><div><dt>Piones colados</dt><dd id="log-co">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Regresión logística"><code data-archivo="regresion_logistica.py">import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(1)
+n = 1000
+
+# Dos medidas por partícula: E/p y anchura de la cascada (cm)
+electrones = np.column_stack([rng.normal(1.0, 0.10, n), rng.normal(2.3, 0.6, n)])
+piones = np.column_stack([rng.normal(0.62, 0.22, n), rng.normal(4.0, 1.2, n)])
+X = np.vstack([electrones, piones])
+y = np.repeat([1, 0], n)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+modelo = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_train, y_train)
+
+print(f"Aciertos: {modelo.score(X_test, y_test):.1%}")
+print(f"P(electrón) con E/p = 0,9 y 3 cm: {modelo.predict_proba([[0.9, 3.0]])[0, 1]:.2f}")</code></pre></div></details>
+</section>
+<section class="tec" id="knn">
+  <div class="txt">
+    <h3>K vecinos más próximos</h3>
+    <p class="preg">¿Pion, kaón o protón?</p>
+    <h4>La idea</h4><p>KNN no construye ninguna fórmula. Guarda todos los ejemplos y, cuando llega una partícula nueva, busca los k más parecidos y copia lo que dice la mayoría. Antes hay que poner las variables en la misma escala, porque decide por distancias.</p>
+    <h4>Pruébalo</h4><p>Recorre el gráfico y verás qué vecinos votan. Con k = 1 acierta el 100 % de los ejemplos que ya conoce, pero falla más con los nuevos.</p>
+    <h4>En el detector</h4><p>Una partícula lenta ioniza más el gas. A igual momento, la más pesada va más despacio, y por eso cada especie dibuja su propia curva. A momentos altos las curvas se juntan y ningún método puede separarlas. KNN está incluido en <a href="https://arxiv.org/abs/physics/0703039">TMVA</a>, la biblioteca de ML de ROOT.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="knn-k"><span>Vecinos k <output id="knn-k-v" for="knn-k"></output></span><input type="range" id="knn-k" min="1" max="51" step="2" value="7"></label></div><p class="ley"><span class="c0">Pion</span><span class="c1">Kaón</span><span class="c2">Protón</span></p><canvas id="knn-g" role="img" aria-label="Pérdida de energía frente a momento, con las bandas de piones, kaones y protones."></canvas><p class="sonda" id="knn-s"></p><dl><div><dt>Aciertos en ejemplos conocidos</dt><dd id="knn-tr">–</dd></div><div><dt>Aciertos en ejemplos nuevos</dt><dd id="knn-te">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de K vecinos más próximos"><code data-archivo="knn.py">import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(1)
+masas = np.array([0.1396, 0.4937, 0.9383])  # pion, kaón y protón (GeV)
+
+def dedx(p, m):  # Bethe-Bloch simplificada, en argón
+    bg2 = (p / m) ** 2
+    beta2 = bg2 / (1 + bg2)
+    return (np.log(2 * 0.511e6 * bg2 / 188) - beta2) / beta2 / 11.6
+
+y = rng.integers(0, 3, 3000)
+p = rng.uniform(0.3, 1.5, y.size)
+senal = dedx(p, masas[y]) * rng.normal(1, 0.09, y.size)
+X = np.column_stack([p, np.log10(senal)])
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+for k in (1, 7, 51):
+    modelo = make_pipeline(StandardScaler(), KNeighborsClassifier(k)).fit(X_train, y_train)
+    print(f"k = {k:2d}: {modelo.score(X_test, y_test):.1%} de aciertos")</code></pre></div></details>
+</section>
+<section class="tec" id="naive-bayes">
+  <div class="txt">
+    <h3>Naive Bayes</h3>
+    <p class="preg">¿Y si casi todo son piones?</p>
+    <h4>La idea</h4><p>Describe cada especie con una campana de Gauss por variable y aplica el teorema de Bayes: multiplica lo bien que encaja la medida por lo frecuente que es esa especie. Es «ingenuo» porque supone que las variables son independientes.</p>
+    <h4>Pruébalo</h4><p>Deja la cruz entre piones y kaones y sube la fracción de piones. La medida no cambia, pero la respuesta sí. Después empeora el cronómetro.</p>
+    <h4>En el detector</h4><p>En una colisión del LHC se producen muchos más piones que kaones o protones. ALICE usa este razonamiento para <a href="https://arxiv.org/abs/1602.01392">identificar partículas con un enfoque bayesiano</a>.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="nb-p"><span>Fracción de piones <output id="nb-p-v" for="nb-p"></output></span><input type="range" id="nb-p" min="34" max="96" step="1" value="34"></label><label for="nb-r"><span>Resolución del cronómetro <output id="nb-r-v" for="nb-r"></output></span><input type="range" id="nb-r" min="0.1" max="1" step="0.1" value="0.5"></label></div><p class="ley"><span class="c0">Pion</span><span class="c1">Kaón</span><span class="c2">Protón</span></p><canvas id="nb-g" role="img" aria-label="Tiempo de vuelo frente a pérdida de energía, con las elipses de cada especie."></canvas><p class="sonda" id="nb-s"></p></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Naive Bayes"><code data-archivo="naive_bayes.py">import numpy as np
+from sklearn.naive_bayes import GaussianNB
+
+rng = np.random.default_rng(1)
+nombres = ["pion", "kaón", "protón"]
+masas = np.array([0.1396, 0.4937, 0.9383])  # GeV
+
+# Partículas de 1 GeV: tiempo de vuelo en 3,7 m (ns) y pérdida de energía
+tiempo = 3.7 / 0.2998 * np.sqrt(1 + masas**2)
+dedx = np.array([1.02, 0.99, 1.33])
+y = rng.integers(0, 3, 3000)
+X = np.column_stack([rng.normal(tiempo[y], 0.5), rng.normal(dedx[y], 0.08 * dedx[y])])
+
+medida = [[13.3, 1.0]]
+for previas in ([1/3, 1/3, 1/3], [0.85, 0.10, 0.05]):
+    modelo = GaussianNB(priors=previas).fit(X, y)
+    prob = modelo.predict_proba(medida)[0]
+    print({n: round(float(v), 2) for n, v in zip(nombres, prob)})</code></pre></div></details>
+</section>
+<section class="tec" id="arbol-decision">
+  <div class="txt">
+    <h3>Árbol de decisión</h3>
+    <p class="preg">¿Vienen de un Higgs estos dos fotones?</p>
+    <h4>La idea</h4><p>Hace preguntas de sí o no, una detrás de otra. En cada paso prueba todos los cortes posibles y se queda con el que mejor separa las dos clases. El resultado se puede leer entero, algo que pocos modelos permiten.</p>
+    <h4>Pruébalo</h4><p>Sube la profundidad a 12. El árbol memoriza los ejemplos, dibuja casillas para puntos sueltos y acierta menos con los nuevos. Eso es el sobreajuste.</p>
+    <h4>En el detector</h4><p>El Higgs pesa unos 125 GeV y a veces se desintegra en dos fotones. El árbol redescubre él solo la ventana de masa que elegiría un físico. En un análisis real se evita dar la masa al clasificador, porque el fondo se estima con ella.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="arb-k"><span>Profundidad <output id="arb-k-v" for="arb-k"></output></span><input type="range" id="arb-k" min="1" max="12" step="1" value="3"></label></div><p class="ley"><span class="c1">Higgs</span><span class="c0">Fondo</span><span class="fr">Frontera</span></p><canvas id="arb-g" role="img" aria-label="Masa del par de fotones frente a su momento transverso, dividido en rectángulos."></canvas><p class="sonda" id="arb-s"></p><dl><div><dt>Hojas</dt><dd id="arb-h">–</dd></div><div><dt>Aciertos en ejemplos conocidos</dt><dd id="arb-tr">–</dd></div><div><dt>Aciertos en ejemplos nuevos</dt><dd id="arb-te">–</dd></div></dl><h4>Las primeras preguntas del árbol</h4><ul class="arbol" id="arb-t"></ul></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Árbol de decisión"><code data-archivo="arbol_decision.py">import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+rng = np.random.default_rng(1)
+n = 1500
+
+# Pares de fotones: masa (GeV) y momento transverso (GeV)
+higgs = np.column_stack([rng.normal(125, 3, n), 20 + rng.exponential(45, n)])
+fondo = np.column_stack([100 + rng.exponential(45, 3 * n), rng.exponential(38, 3 * n)])
+fondo = fondo[fondo[:, 0] &lt; 160][:n]
+X = np.vstack([higgs, fondo])
+y = np.repeat([1, 0], n)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+for profundidad in (2, 4, None):
+    modelo = DecisionTreeClassifier(max_depth=profundidad, random_state=0).fit(X_train, y_train)
+    print(profundidad, f"entrenamiento {modelo.score(X_train, y_train):.1%}",
+          f"prueba {modelo.score(X_test, y_test):.1%}")
+
+modelo = DecisionTreeClassifier(max_depth=2).fit(X_train, y_train)
+print(export_text(modelo, feature_names=["masa", "pT"]))</code></pre></div></details>
+</section>
+<section class="tec" id="random-forest">
+  <div class="txt">
+    <h3>Random forest</h3>
+    <p class="preg">¿Y si votan cien árboles?</p>
+    <h4>La idea</h4><p>Un árbol profundo es inestable: cambias unos pocos ejemplos y sale otro distinto. El bosque entrena muchos, cada uno con una muestra al azar y una variable al azar en cada corte, y hace la media. Los errores de unos se compensan con los de otros.</p>
+    <h4>Pruébalo</h4><p>Empieza con un árbol y sube hasta cien. Las casillas sueltas se diluyen y los aciertos con ejemplos nuevos mejoran. Son los mismos fotones que en el árbol de decisión.</p>
+    <h4>En el detector</h4><p>El telescopio MAGIC usa random forest para <a href="https://arxiv.org/abs/0709.3719">distinguir rayos gamma de rayos cósmicos</a> por la forma de la luz que dejan en la atmósfera.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="rf-n"><span>Árboles <output id="rf-n-v" for="rf-n"></output></span><input type="range" id="rf-n" min="1" max="100" step="1" value="1"></label></div><p class="ley"><span class="c1">Higgs</span><span class="c0">Fondo</span><span class="fr">Frontera</span></p><canvas id="rf-g" role="img" aria-label="Masa del par de fotones frente a su momento transverso, con la votación del bosque."></canvas><p class="sonda" id="rf-s"></p><dl><div><dt>Aciertos en ejemplos conocidos</dt><dd id="rf-tr">–</dd></div><div><dt>Aciertos en ejemplos nuevos</dt><dd id="rf-te">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Random forest"><code data-archivo="random_forest.py">import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(1)
+n = 1500
+
+# Los mismos pares de fotones que en el árbol de decisión
+higgs = np.column_stack([rng.normal(125, 3, n), 20 + rng.exponential(45, n)])
+fondo = np.column_stack([100 + rng.exponential(45, 3 * n), rng.exponential(38, 3 * n)])
+fondo = fondo[fondo[:, 0] &lt; 160][:n]
+X = np.vstack([higgs, fondo])
+y = np.repeat([1, 0], n)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+for arboles in (1, 10, 100):
+    modelo = RandomForestClassifier(arboles, max_features=1, random_state=0).fit(X_train, y_train)
+    print(f"{arboles:3d} árboles: {modelo.score(X_test, y_test):.1%} de aciertos")
+
+print("Importancia de masa y pT:", modelo.feature_importances_.round(2))</code></pre></div></details>
+</section>
+<section class="tec" id="boosting">
+  <div class="txt">
+    <h3>Gradient boosting</h3>
+    <p class="preg">¿Este jet nació de un bosón W?</p>
+    <h4>La idea</h4><p>También suma árboles, pero en cadena. Cada árbol nuevo es pequeño y se entrena con los errores que dejan los anteriores. Así avanza poco a poco, y hay que saber parar.</p>
+    <h4>Pruébalo</h4><p>Sigue las dos curvas. La de entrenamiento baja siempre; la de prueba llega a un mínimo y después sube. Con profundidad 5 ocurre mucho antes.</p>
+    <h4>En el detector</h4><p>Los «BDT» son un clásico del campo desde que se propusieron para <a href="https://arxiv.org/abs/physics/0408124">identificar neutrinos en MiniBooNE</a>. Aquí separan jets de un bosón W, que tienen dos núcleos (τ<sub>21</sub> bajo) y masa cercana a 80 GeV, de los jets corrientes.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="gb-n"><span>Rondas <output id="gb-n-v" for="gb-n"></output></span><input type="range" id="gb-n" min="1" max="200" step="1" value="30"></label><label for="gb-d"><span>Profundidad de cada árbol <output id="gb-d-v" for="gb-d"></output></span><input type="range" id="gb-d" min="1" max="5" step="1" value="2"></label></div><p class="ley"><span class="c1">Jet de un W</span><span class="c0">Jet corriente (QCD)</span><span class="fr">Frontera</span></p><canvas id="gb-g" role="img" aria-label="Masa del jet frente a tau21, con la zona que el modelo asigna al bosón W."></canvas><p class="sonda" id="gb-s"></p><canvas id="gb-l" class="bajo" role="img" aria-label="Pérdida en entrenamiento y en prueba según el número de rondas."></canvas><dl><div><dt>Aciertos en ejemplos nuevos</dt><dd id="gb-te">–</dd></div><div><dt>Ronda con menos pérdida en prueba</dt><dd id="gb-me">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Gradient boosting"><code data-archivo="boosting.py">import numpy as np
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import log_loss
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(1)
+n = 1000
+
+# Jets: masa (GeV) y subestructura tau21
+w = np.column_stack([rng.normal(80.4, 11, n), rng.normal(0.40, 0.13, n)])
+qcd = np.column_stack([12 + rng.exponential(55, n), rng.normal(0.56, 0.14, n)])
+X = np.vstack([w, qcd])
+y = np.repeat([1, 0], n)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+modelo = GradientBoostingClassifier(n_estimators=300, learning_rate=0.1, max_depth=2)
+modelo.fit(X_train, y_train)
+
+# Pérdida en la prueba después de cada ronda
+perdida = [log_loss(y_test, p) for p in modelo.staged_predict_proba(X_test)]
+print(f"Mejor ronda: {np.argmin(perdida) + 1}")
+print(f"Aciertos con las 300 rondas: {modelo.score(X_test, y_test):.1%}")</code></pre></div></details>
+</section>
+<section class="tec" id="svm">
+  <div class="txt">
+    <h3>Máquina de vectores de soporte</h3>
+    <p class="preg">¿Qué anillos de luz son de un kaón?</p>
+    <h4>La idea</h4><p>Busca la frontera que deja el pasillo más ancho entre las dos clases. Solo cuentan los puntos del borde, los vectores de soporte, marcados con un aro. Con un núcleo RBF la frontera puede curvarse.</p>
+    <h4>Pruébalo</h4><p>Cambia el núcleo a lineal: los kaones están entre los piones y los protones, y una sola recta no puede aislarlos. Con γ = 100 la frontera se encoge alrededor de cada punto.</p>
+    <h4>En el detector</h4><p>Un detector RICH mide el ángulo del cono de luz Cherenkov, que depende de la velocidad. Con el momento se deduce la masa. Las SVM se probaron pronto en el <a href="https://arxiv.org/abs/hep-ex/0205069">análisis del quark top</a>.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="svm-k"><span>Núcleo</span><select id="svm-k"><option value="rbf">RBF (curvo)</option><option value="lineal">Lineal</option></select></label><label for="svm-c"><span>Castigo por error C <output id="svm-c-v" for="svm-c"></output></span><input type="range" id="svm-c" min="-1" max="3" step="0.5" value="1"></label><label for="svm-g2"><span>Curvatura γ <output id="svm-g2-v" for="svm-g2"></output></span><input type="range" id="svm-g2" min="-1" max="2" step="0.5" value="0.5"></label></div><p class="ley"><span class="c1">Kaón</span><span class="c0">Pion o protón</span><span class="ar">Vector de soporte</span></p><canvas id="svm-g" role="img" aria-label="Ángulo Cherenkov frente a momento, con la banda de los kaones entre piones y protones."></canvas><p class="sonda" id="svm-s"></p><dl><div><dt>Vectores de soporte</dt><dd id="svm-n">–</dd></div><div><dt>Aciertos en ejemplos nuevos</dt><dd id="svm-te">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Máquina de vectores de soporte"><code data-archivo="svm.py">import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+rng = np.random.default_rng(1)
+masas = np.array([0.1396, 0.4937, 0.9383])  # pion, kaón y protón (GeV)
+
+# Detector RICH: momento (GeV) y ángulo Cherenkov (mrad) en un gas con n = 1,0014
+tipo = rng.choice([0, 1, 2], 2000, p=[0.25, 0.5, 0.25])
+p = rng.uniform(19, 50, tipo.size)
+beta = 1 / np.sqrt(1 + (masas[tipo] / p) ** 2)
+angulo = 1000 * np.arccos(1 / (1.0014 * beta)) + rng.normal(0, 1, tipo.size)
+X = np.column_stack([p, angulo])
+y = tipo == 1  # ¿es un kaón?
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+for nucleo in ("linear", "rbf"):
+    modelo = make_pipeline(StandardScaler(), SVC(kernel=nucleo, C=10, gamma=2))
+    modelo.fit(X_train, y_train)
+    print(f"{nucleo:6s}: {modelo.score(X_test, y_test):.1%} de aciertos,",
+          f"{modelo[-1].n_support_.sum()} vectores de soporte")</code></pre></div></details>
+</section>
+<section class="tec" id="red-neuronal">
+  <div class="txt">
+    <h3>Red neuronal</h3>
+    <p class="preg">¿Hubo una resonancia por el camino?</p>
+    <h4>La idea</h4><p>Encadena capas de regresiones sencillas con una función curva entre ellas. Cada neurona aprende un trozo del problema y la última los combina. Los pesos se ajustan propagando el error hacia atrás.</p>
+    <h4>Pruébalo</h4><p>Pulsa «Entrenar otra vez» y mira cómo aparecen las bandas. Con 2 neuronas por capa no hay sitio para describirlas.</p>
+    <h4>En el detector</h4><p>Es un diagrama de Dalitz del decaimiento D⁰ → K⁻π⁺π⁰. Las bandas son partículas que vivieron un instante: K* en vertical y ρ en horizontal. No se puede llegar al 100 %, porque también hay fondo debajo de las bandas. Tienes más sobre redes en <a href="https://github.com/pphurtado/neuralquark">NeuralQuark</a>.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="nn-n"><span>Neuronas por capa <output id="nn-n-v" for="nn-n"></output></span><input type="range" id="nn-n" min="1" max="16" step="1" value="12"></label><button type="button" id="nn-go">Entrenar otra vez</button></div><p class="ley"><span class="c1">Resonancia</span><span class="c0">Fondo</span><span class="fr">Frontera</span></p><canvas id="nn-g" role="img" aria-label="Diagrama de Dalitz con las bandas del K* y del rho que aprende la red."></canvas><p class="sonda" id="nn-s"></p><dl><div><dt>Época</dt><dd id="nn-e">–</dd></div><div><dt>Aciertos en ejemplos nuevos</dt><dd id="nn-te">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de Red neuronal"><code data-archivo="red_neuronal.py">import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(1)
+
+# D0 -&gt; K- pi+ pi0 simplificado: m²(K pi) y m²(pi pi) en GeV², en un rectángulo
+def resonancia(s, m0, ancho):
+    return (m0 * ancho) ** 2 / ((s - m0**2) ** 2 + (m0 * ancho) ** 2)
+
+puntos = rng.uniform([0.4, 0.1], [2.0, 1.4], (60_000, 2))
+peso = np.maximum(resonancia(puntos[:, 0], 0.892, 0.06),
+                  0.7 * resonancia(puntos[:, 1], 0.775, 0.149))
+senal = puntos[rng.random(len(puntos)) &lt; peso][:3000]
+fondo = rng.uniform([0.4, 0.1], [2.0, 1.4], (len(senal), 2))
+X = np.vstack([senal, fondo])
+y = np.repeat([1, 0], len(senal))
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+for capas in ((2,), (12, 12)):
+    red = make_pipeline(StandardScaler(), MLPClassifier(capas, max_iter=1000, random_state=0))
+    red.fit(X_train, y_train)
+    print(f"Capas {capas}: {red.score(X_test, y_test):.1%} de aciertos")</code></pre></div></details>
+</section>
+</div>
+<div class="grupo"><div class="banda"><h2>Encontrar la estructura</h2><p>Nadie ha etiquetado los datos. El algoritmo busca direcciones importantes o grupos por su cuenta.</p></div></div>
+<div class="banda">
+<section class="tec" id="pca">
+  <div class="txt">
+    <h3>PCA: componentes principales</h3>
+    <p class="preg">¿Cuántos números describen una traza?</p>
+    <h4>La idea</h4><p>PCA busca las direcciones en las que más varían los datos y las ordena de mayor a menor. Si unas pocas concentran casi todo, puedes quedarte con ellas y descartar el resto, que suele ser ruido.</p>
+    <h4>Pruébalo</h4><p>Un muon cruza 8 capas y deja 8 medidas, pero una recta solo necesita dos números: posición y pendiente. Con dos componentes el error baja a la mitad. Con ocho recuperas también el ruido.</p>
+    <h4>En el detector</h4><p>La misma idea sirve para ajustar trazas muy deprisa en la electrónica: las componentes que deberían valer cero miden la <a href="https://arxiv.org/abs/1809.01467">calidad del ajuste</a>, como se propuso para CMS.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="pca-n"><span>Componentes que conservas <output id="pca-n-v" for="pca-n"></output></span><input type="range" id="pca-n" min="1" max="8" step="1" value="2"></label><label for="pca-r"><span>Ruido de cada capa <output id="pca-r-v" for="pca-r"></output></span><input type="range" id="pca-r" min="0.5" max="6" step="0.5" value="3"></label><button type="button" id="pca-o" class="hueco">Otro muon</button></div><p class="ley"><span class="a0">Medida</span><span class="l1">Reconstrucción</span><span class="l2">Traza real</span></p><canvas id="pca-g" role="img" aria-label="Posición del muon en cada capa: medidas, traza real y reconstrucción con PCA."></canvas><p class="sonda" id="pca-s"></p><dl><div><dt>Error de las medidas</dt><dd id="pca-e0">–</dd></div><div><dt>Error tras la reconstrucción</dt><dd id="pca-e1">–</dd></div></dl><h4>Varianza que explica cada componente</h4><ol class="barras" id="pca-b"></ol></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de PCA: componentes principales"><code data-archivo="pca.py">import numpy as np
+from sklearn.decomposition import PCA
+
+rng = np.random.default_rng(1)
+
+# 500 muones rectos que cruzan 8 capas: posición inicial (mm) y pendiente
+z = 40 * np.arange(1, 9)
+x0 = rng.normal(0, 10, (500, 1))
+pendiente = rng.normal(0, 0.1, (500, 1))
+real = x0 + pendiente * z
+medido = real + rng.normal(0, 3, real.shape)  # resolución de 3 mm
+
+pca = PCA(n_components=2).fit(medido)
+reconstruido = pca.inverse_transform(pca.transform(medido))
+
+print("Varianza explicada:", pca.explained_variance_ratio_.round(3))
+print(f"Error de las medidas:   {np.sqrt(np.mean((medido - real) ** 2)):.2f} mm")
+print(f"Error tras reconstruir: {np.sqrt(np.mean((reconstruido - real) ** 2)):.2f} mm")</code></pre></div></details>
+</section>
+<section class="tec" id="kmeans">
+  <div class="txt">
+    <h3>K-means</h3>
+    <p class="preg">¿Qué depósitos forman cada jet?</p>
+    <h4>La idea</h4><p>Tú decides cuántos grupos hay. El algoritmo coloca ese número de centros y repite dos pasos hasta que nada cambia: asigna cada punto al centro más cercano y mueve cada centro a la media de sus puntos.</p>
+    <h4>Pruébalo</h4><p>Avanza paso a paso. Después prueba k = 2 y k = 5: siempre obtienes los grupos que pides, aunque en la colisión haya tres jets.</p>
+    <h4>En el detector</h4><p>Cada punto es energía depositada en el calorímetro, y aquí pesa según sus GeV. Se ha propuesto un <a href="https://arxiv.org/abs/hep-ph/0512027">algoritmo de jets basado en k-means</a>, aunque el estándar en el LHC es <a href="https://arxiv.org/abs/0802.1189">anti-k<sub>t</sub></a>, que no necesita saber cuántos jets hay.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="km-k"><span>Grupos k <output id="km-k-v" for="km-k"></output></span><input type="range" id="km-k" min="2" max="6" step="1" value="3"></label><button type="button" id="km-p">Un paso</button><button type="button" id="km-f" class="hueco">Hasta el final</button><button type="button" id="km-o" class="hueco">Nueva colisión</button></div><canvas id="km-g" class="alto" role="img" aria-label="Depósitos de energía en el plano eta-phi, unidos al centro de su grupo."></canvas><p class="sonda" id="km-s"></p><dl><div><dt>Veces que se han movido los centros</dt><dd id="km-v">–</dd></div><div><dt>Suma de distancias al cuadrado</dt><dd id="km-i">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de K-means"><code data-archivo="kmeans.py">import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+rng = np.random.default_rng(1)
+
+# Tres jets en el plano (eta, phi) del calorímetro
+ejes = np.array([[-1.5, 1.2], [0.8, 1.6], [0.4, -1.5]])
+X = np.vstack([rng.normal(eje, 0.23, (35, 2)) for eje in ejes])
+energia = 1 + rng.exponential(9, len(X))  # GeV
+
+modelo = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X, sample_weight=energia)
+for i, centro in enumerate(modelo.cluster_centers_):
+    total = energia[modelo.labels_ == i].sum()
+    print(f"Jet {i + 1}: eta = {centro[0]:.2f}, phi = {centro[1]:.2f}, E = {total:.0f} GeV")
+
+# Si no sabes cuántos jets hay, compara varias k
+for k in range(2, 6):
+    grupos = KMeans(k, n_init=10, random_state=0).fit_predict(X)
+    print(f"k = {k}: silueta = {silhouette_score(X, grupos):.2f}")</code></pre></div></details>
+</section>
+<section class="tec" id="dbscan">
+  <div class="txt">
+    <h3>DBSCAN</h3>
+    <p class="preg">¿Qué es señal y qué es ruido del detector?</p>
+    <h4>La idea</h4><p>Agrupa por densidad. Un punto con suficientes vecinos a distancia menor que ε es núcleo de un grupo, y el grupo crece de núcleo en núcleo. No pide el número de grupos, y lo que queda aislado lo marca como ruido.</p>
+    <h4>Pruébalo</h4><p>Sube ε hasta que los jets se fundan con el ruido, o bájalo hasta que se rompan en trozos. Son los mismos jets que en k-means, con ruido añadido.</p>
+    <h4>En el detector</h4><p>En el concurso TrackML, que pedía reconstruir trazas, el <a href="https://arxiv.org/abs/1904.06778">código de partida usaba DBSCAN</a> tras transformar las coordenadas. Solo lograba cerca del 0,2 sobre 1; las mejores soluciones lo superaron con mucho.</p>
+  </div>
+  <div class="lab"><div class="mandos"><label for="db-e"><span>Radio ε <output id="db-e-v" for="db-e"></output></span><input type="range" id="db-e" min="0.05" max="1" step="0.05" value="0.3"></label><label for="db-k"><span>Mínimo de vecinos <output id="db-k-v" for="db-k"></output></span><input type="range" id="db-k" min="2" max="12" step="1" value="5"></label><label for="db-u"><span>Depósitos de ruido <output id="db-u-v" for="db-u"></output></span><input type="range" id="db-u" min="0" max="120" step="10" value="50"></label></div><p class="ley"><span class="eq">Ruido</span><span class="ar">Radio ε alrededor de la cruz</span></p><canvas id="db-g" class="alto" role="img" aria-label="Depósitos de energía en el plano eta-phi: grupos densos numerados y ruido en gris."></canvas><p class="sonda" id="db-s"></p><dl><div><dt>Grupos encontrados</dt><dd id="db-n">–</dd></div><div><dt>Depósitos marcados como ruido</dt><dd id="db-r">–</dd></div></dl></div>
+  <details><summary>Hazlo en Python</summary><div class="cod"><button type="button" class="copiar">Copiar código</button><pre tabindex="0" aria-label="Código de DBSCAN"><code data-archivo="dbscan.py">import numpy as np
+from sklearn.cluster import DBSCAN
+
+rng = np.random.default_rng(1)
+
+# Tres jets y 40 depósitos de ruido repartidos por el calorímetro
+ejes = np.array([[-1.5, 1.2], [0.8, 1.6], [0.4, -1.5]])
+jets = np.vstack([rng.normal(eje, 0.23, (35, 2)) for eje in ejes])
+ruido = rng.uniform([-3, -np.pi], [3, np.pi], (40, 2))
+X = np.vstack([jets, ruido])
+
+grupos = DBSCAN(eps=0.3, min_samples=5).fit_predict(X)
+
+print("Grupos encontrados:", grupos.max() + 1)
+print("Depósitos marcados como ruido:", np.sum(grupos == -1))</code></pre></div></details>
+</section>
+</div>
+<section class="comparar" id="comparar">
+  <div class="banda">
+    <div class="cab"><h2>Mismos datos, ocho clasificadores</h2>
+    <p>Ninguna técnica gana siempre. Elige un problema y compara la zona que asigna cada una. Todas aprenden con 500 ejemplos y se examinan con 3000 nuevos.</p></div>
+    <div class="mandos"><label for="cmp-d"><span>Problema</span><select id="cmp-d"><option value="fotones">Higgs en dos fotones</option><option value="jets">Jets de un bosón W</option><option value="anillos">Kaones en un RICH</option><option value="dalitz">Resonancias en un Dalitz</option></select></label><button type="button" id="cmp-o" class="hueco">Repetir con otra muestra</button></div>
+    <ul class="mini">
+      <li><canvas id="cmp-log" role="img" aria-label="Zona de decisión: Regresión logística"></canvas><span>Regresión logística</span><b id="cmp-log-v">–</b></li>
+      <li><canvas id="cmp-knn" role="img" aria-label="Zona de decisión: KNN"></canvas><span>KNN</span><b id="cmp-knn-v">–</b></li>
+      <li><canvas id="cmp-nb" role="img" aria-label="Zona de decisión: Naive Bayes"></canvas><span>Naive Bayes</span><b id="cmp-nb-v">–</b></li>
+      <li><canvas id="cmp-arb" role="img" aria-label="Zona de decisión: Árbol de decisión"></canvas><span>Árbol de decisión</span><b id="cmp-arb-v">–</b></li>
+      <li><canvas id="cmp-rf" role="img" aria-label="Zona de decisión: Random forest"></canvas><span>Random forest</span><b id="cmp-rf-v">–</b></li>
+      <li><canvas id="cmp-gb" role="img" aria-label="Zona de decisión: Gradient boosting"></canvas><span>Gradient boosting</span><b id="cmp-gb-v">–</b></li>
+      <li><canvas id="cmp-svm" role="img" aria-label="Zona de decisión: SVM con RBF"></canvas><span>SVM con RBF</span><b id="cmp-svm-v">–</b></li>
+      <li><canvas id="cmp-nn" role="img" aria-label="Zona de decisión: Red neuronal"></canvas><span>Red neuronal</span><b id="cmp-nn-v">–</b></li>
+    </ul>
+    <p class="nota">El porcentaje son los aciertos con ejemplos nuevos. En amarillo, las que quedan a un punto o menos de la mejor: una diferencia así puede deberse al azar.</p>
+    <h2 class="guia">Cuándo usar cada una</h2>
+    <table><thead><tr><th scope="col">Técnica</th><th scope="col">Úsala si</th><th scope="col">Ten cuidado</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="#regresion-lineal">Regresión lineal</a></th><td>Predices una cantidad y la relación es casi recta</td><td>Los puntos muy alejados tiran de la recta</td></tr>
+      <tr><th scope="row"><a href="#regresion-logistica">Regresión logística</a></th><td>Quieres una probabilidad y pesos fáciles de explicar</td><td>Su frontera es recta</td></tr>
+      <tr><th scope="row"><a href="#knn">K vecinos más próximos</a></th><td>Hay pocas variables y ejemplos de sobra</td><td>Es lento al predecir y sensible a la escala</td></tr>
+      <tr><th scope="row"><a href="#naive-bayes">Naive Bayes</a></th><td>Tienes pocos datos o conoces las frecuencias de antemano</td><td>Supone variables independientes</td></tr>
+      <tr><th scope="row"><a href="#arbol-decision">Árbol de decisión</a></th><td>Necesitas leer la decisión completa</td><td>Se sobreajusta con facilidad</td></tr>
+      <tr><th scope="row"><a href="#random-forest">Random forest</a></th><td>Quieres un buen resultado sin ajustar casi nada</td><td>Ocupa memoria y se interpreta peor</td></tr>
+      <tr><th scope="row"><a href="#boosting">Gradient boosting</a></th><td>Tienes una tabla de variables y buscas el máximo rendimiento</td><td>Hay que vigilar cuándo parar</td></tr>
+      <tr><th scope="row"><a href="#svm">Máquina de vectores de soporte</a></th><td>Hay pocos ejemplos y una frontera curva</td><td>Se vuelve lenta con cientos de miles de ejemplos</td></tr>
+      <tr><th scope="row"><a href="#red-neuronal">Red neuronal</a></th><td>Hay muchos datos o entradas complejas, como imágenes</td><td>Requiere más ajustes y cálculo</td></tr>
+      <tr><th scope="row"><a href="#pca">PCA: componentes principales</a></th><td>Hay muchas variables que se repiten entre sí</td><td>Solo ve relaciones lineales y depende de la escala</td></tr>
+      <tr><th scope="row"><a href="#kmeans">K-means</a></th><td>Sabes cuántos grupos hay y son redondeados</td><td>Siempre devuelve k grupos, existan o no</td></tr>
+      <tr><th scope="row"><a href="#dbscan">DBSCAN</a></th><td>Hay ruido y grupos de forma irregular</td><td>Le cuesta si los grupos tienen densidades distintas</td></tr>
+    </tbody></table>
+  </div>
+</section>
+</main>
+<footer><div class="banda"><p class="logo">AulaQuark</p>
+<p>Todos los datos son simulados con modelos muy simplificados; no proceden de ningún experimento. Proyecto divulgativo independiente, sin relación con el CERN. Para practicar con colisiones reales: <a href="https://opendata.cern.ch/">CERN Open Data</a>.</p></div></footer>
+<noscript><p class="banda">Los laboratorios necesitan JavaScript.</p></noscript>
+<script src="js/modelos.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/camara.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
